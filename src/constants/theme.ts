@@ -16,11 +16,11 @@ export const Colors = {
     textSecondary: '#60646C',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#eafaff',
+    background: '#02050d',
+    backgroundElement: '#07111f',
+    backgroundSelected: '#0b3144',
+    textSecondary: '#7793ad',
   },
 } as const;
 

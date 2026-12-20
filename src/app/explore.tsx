@@ -1,180 +1,59 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+const records = [
+  { name: 'SENTADILLA', value: 110, percent: '68%' as const, color: '#53e0ff' },
+  { name: 'PRESS BANCA', value: 82.5, percent: '51%' as const, color: '#9f7aff' },
+  { name: 'PESO MUERTO', value: 140, percent: '87%' as const, color: '#ff5c85' },
+];
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
-
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
-
+export default function ProgressScreen() {
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
-
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
-                />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
-
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
-
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
-
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+    <View style={styles.page}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <SafeAreaView style={styles.safe}>
+          <Text style={styles.eyebrow}>ARCHIVO DEL CAZADOR</Text>
+          <Text style={styles.title}>PROGRESO</Text>
+          <Text style={styles.subtitle}>Tu fuerza no se mide por un solo día, sino por cada vez que regresaste.</Text>
+          <View style={styles.summary}>
+            <View style={styles.summaryItem}><Text style={styles.summaryValue}>0</Text><Text style={styles.summaryLabel}>SESIONES</Text></View>
+            <View style={styles.divider} />
+            <View style={styles.summaryItem}><Text style={styles.summaryValue}>332.5</Text><Text style={styles.summaryLabel}>TOTAL KG</Text></View>
+            <View style={styles.divider} />
+            <View style={styles.summaryItem}><Text style={styles.summaryValue}>E</Text><Text style={styles.summaryLabel}>RANGO</Text></View>
+          </View>
+          <Text style={styles.sectionTitle}>RÉCORDS ESTIMADOS</Text>
+          {records.map((record) => (
+            <View key={record.name} style={styles.recordCard}>
+              <View style={styles.recordTop}>
+                <Text style={styles.recordName}>{record.name}</Text>
+                <Text style={[styles.recordValue, { color: record.color }]}>{record.value} <Text style={styles.unit}>KG</Text></Text>
+              </View>
+              <View style={styles.track}><View style={[styles.fill, { width: record.percent, backgroundColor: record.color }]} /></View>
+              <View style={styles.recordMeta}><Text style={styles.metaText}>PUNTO DE PARTIDA</Text><Text style={styles.metaText}>META: 160 KG</Text></View>
+            </View>
+          ))}
+          <Text style={[styles.sectionTitle, { marginTop: 18 }]}>ACTIVIDAD</Text>
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyIcon}>◇</Text>
+            <Text style={styles.emptyTitle}>AÚN NO HAY REGISTROS</Text>
+            <Text style={styles.emptyText}>Completa tu primera misión para desbloquear estadísticas y gráficas.</Text>
+          </View>
+        </SafeAreaView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
-  },
+  page: { flex: 1, backgroundColor: '#02050d' }, content: { alignItems: 'center', paddingBottom: 110 }, safe: { width: '100%', maxWidth: 520, padding: 20 },
+  eyebrow: { color: '#39718b', fontSize: 9, fontWeight: '800', letterSpacing: 2.2, marginTop: 10 }, title: { color: '#ecfbff', fontSize: 30, fontWeight: '900', letterSpacing: 2, marginTop: 4 },
+  subtitle: { color: '#6f8ca1', fontSize: 11, lineHeight: 18, maxWidth: 350, marginTop: 8, marginBottom: 24 },
+  summary: { flexDirection: 'row', backgroundColor: '#07111f', borderWidth: 1, borderColor: '#16415d', paddingVertical: 18, marginBottom: 28 }, summaryItem: { flex: 1, alignItems: 'center' },
+  summaryValue: { color: '#e7faff', fontSize: 23, fontWeight: '900' }, summaryLabel: { color: '#53758c', fontSize: 7, letterSpacing: 1.2, marginTop: 4 }, divider: { width: 1, backgroundColor: '#19384d' },
+  sectionTitle: { color: '#a9c3d4', fontSize: 9, fontWeight: '900', letterSpacing: 1.8, marginBottom: 10 }, recordCard: { backgroundColor: '#07111f', borderWidth: 1, borderColor: '#142d40', padding: 15, marginBottom: 9 },
+  recordTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, recordName: { color: '#98adbc', fontSize: 9, fontWeight: '800', letterSpacing: 1 }, recordValue: { fontSize: 17, fontWeight: '900' }, unit: { color: '#5e7a8e', fontSize: 8 },
+  track: { height: 3, backgroundColor: '#102638', marginTop: 14 }, fill: { height: '100%' }, recordMeta: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 7 }, metaText: { color: '#3d5c70', fontSize: 6, letterSpacing: 0.7 },
+  emptyCard: { alignItems: 'center', borderWidth: 1, borderColor: '#173448', borderStyle: 'dashed', padding: 32, backgroundColor: '#050c15' }, emptyIcon: { color: '#2f7896', fontSize: 32 },
+  emptyTitle: { color: '#8ca5b7', fontSize: 10, fontWeight: '900', letterSpacing: 1.4, marginTop: 10 }, emptyText: { color: '#4d6a7f', fontSize: 10, lineHeight: 16, textAlign: 'center', maxWidth: 270, marginTop: 7 },
 });
