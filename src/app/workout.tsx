@@ -2,15 +2,16 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useHunter } from '@/features/profile/hunter-context';
+import { formatWeight } from '@/features/profile/model';
 
 const REST_SECONDS = 180;
+const WORK_INTENSITY = 0.825;
 const sets = [
-  { label: 'CALENTAMIENTO', weight: '40', reps: '8' },
-  { label: 'SERIE 01', weight: '60', reps: '3' },
-  { label: 'SERIE 02', weight: '60', reps: '3' },
-  { label: 'SERIE 03', weight: '60', reps: '3' },
-  { label: 'SERIE 04', weight: '60', reps: '3' },
-  { label: 'SERIE 05', weight: '60', reps: '3' },
+  { label: 'CALENTAMIENTO', intensity: 0.45, reps: 8 },
+  ...Array.from({ length: 5 }, (_, index) => ({
+    label: `SERIE 0${index + 1}`, intensity: WORK_INTENSITY, reps: 3,
+  })),
 ];
 
 function formatTime(seconds: number) {
@@ -20,7 +21,8 @@ function formatTime(seconds: number) {
 }
 
 export default function WorkoutScreen() {
-  const [completedSets, setCompletedSets] = useState<boolean[]>([true, false, false, false, false, false]);
+  const { data: { profile } } = useHunter();
+  const [completedSets, setCompletedSets] = useState(() => sets.map(() => false));
   const [restSeconds, setRestSeconds] = useState(REST_SECONDS);
   const [restRunning, setRestRunning] = useState(false);
 
@@ -53,6 +55,8 @@ export default function WorkoutScreen() {
     setRestSeconds(REST_SECONDS);
   };
 
+  if (!profile) return null;
+
   return (
     <View style={styles.page}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -63,7 +67,7 @@ export default function WorkoutScreen() {
               <Text style={styles.title}>DÍA PESADO</Text>
             </View>
             <View style={styles.headerActions}>
-              <View style={styles.timer}><Text style={styles.timerValue}>01:29:42</Text><Text style={styles.timerLabel}>RESTANTE</Text></View>
+              <View style={styles.timer}><Text style={styles.timerValue}>90 MIN</Text><Text style={styles.timerLabel}>OBJETIVO</Text></View>
               <Pressable onPress={() => router.replace('/')} style={styles.exitButton}><Text style={styles.exitText}>SALIR</Text></Pressable>
             </View>
           </View>
@@ -72,12 +76,12 @@ export default function WorkoutScreen() {
           <Text style={styles.progressText}>{workingSetsCompleted} DE 5 SERIES · PRESS BANCA</Text>
 
           <View style={styles.exerciseCard}>
-            <Text style={styles.exerciseOrder}>EJERCICIO 01 / 03</Text>
+            <Text style={styles.exerciseOrder}>RUTINA DE EJEMPLO</Text>
             <Text style={styles.exerciseName}>PRESS DE BANCA</Text>
             <View style={styles.prescription}>
               <View><Text style={styles.prescriptionValue}>5 × 3</Text><Text style={styles.prescriptionLabel}>SERIES × REPS</Text></View>
               <View style={styles.verticalLine} />
-              <View><Text style={styles.prescriptionValue}>82.5%</Text><Text style={styles.prescriptionLabel}>INTENSIDAD</Text></View>
+              <View><Text style={styles.prescriptionValue}>{WORK_INTENSITY * 100}%</Text><Text style={styles.prescriptionLabel}>INTENSIDAD</Text></View>
               <View style={styles.verticalLine} />
               <View><Text style={styles.prescriptionValue}>RPE 8</Text><Text style={styles.prescriptionLabel}>OBJETIVO</Text></View>
             </View>
@@ -91,7 +95,7 @@ export default function WorkoutScreen() {
               <Pressable key={set.label} onPress={() => toggleSet(index)} style={({ pressed }) => [styles.setRow, isDone && styles.setRowDone, pressed && styles.pressed]}>
                 <View style={[styles.check, isDone && styles.checkDone]}><Text style={styles.checkText}>{isDone ? '✓' : index === 0 ? 'C' : index}</Text></View>
                 <View style={styles.setInfo}><Text style={styles.setLabel}>{set.label}</Text><Text style={styles.setHint}>{isDone ? 'REGISTRADA · TOCA PARA DESHACER' : 'PENDIENTE'}</Text></View>
-                <View style={styles.metric}><Text style={styles.metricValue}>{set.weight}</Text><Text style={styles.metricLabel}>KG</Text></View>
+                <View style={styles.metric}><Text style={styles.metricValue}>{formatWeight(profile.maxes.bench * set.intensity)}</Text><Text style={styles.metricLabel}>{profile.unit.toUpperCase()}</Text></View>
                 <Text style={styles.times}>×</Text>
                 <View style={styles.metric}><Text style={styles.metricValue}>{set.reps}</Text><Text style={styles.metricLabel}>REPS</Text></View>
               </Pressable>

@@ -1,27 +1,19 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useHunter } from '@/features/profile/hunter-context';
+import { formatWeight, LIFTS, strengthStats } from '@/features/profile/model';
 
 const CYAN = '#37e6ff';
 const BG = '#02050d';
 const PANEL = '#07111f';
 const MUTED = '#7793ad';
 
-const lifts = [
-  { label: 'SENTADILLA', value: '110', change: '+5.0', accent: '#53e0ff' },
-  { label: 'PRESS BANCA', value: '82.5', change: '+2.5', accent: '#9f7aff' },
-  { label: 'PESO MUERTO', value: '140', change: '+7.5', accent: '#ff5c85' },
-];
-
 export default function SystemDashboard() {
-  const [missionReady, setMissionReady] = useState(false);
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'BUENOS DÍAS';
-    if (hour < 19) return 'BUENAS TARDES';
-    return 'BUENAS NOCHES';
-  }, []);
+  const { data } = useHunter();
+  const profile = data.profile;
+  if (!profile) return null;
+  const { rank, ratio } = strengthStats(profile);
 
   return (
     <View style={styles.page}>
@@ -30,63 +22,53 @@ export default function SystemDashboard() {
         <SafeAreaView style={styles.safeArea}>
           <View style={styles.header}>
             <View>
-              <Text style={styles.eyebrow}>{greeting}, CAZADOR</Text>
+              <Text style={styles.eyebrow} numberOfLines={1}>{profile.alias}</Text>
               <Text style={styles.brand}>SYSTEM<Text style={styles.brandAccent}>{'//'}</Text>GYM</Text>
             </View>
-            <View style={styles.statusPill}>
-              <View style={styles.statusDot} />
-              <Text style={styles.statusText}>ONLINE</Text>
-            </View>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/settings')} style={styles.statusPill}>
+              <Text style={styles.statusText}>CONFIGURACIÓN</Text>
+            </Pressable>
           </View>
 
           <View style={styles.rankCard}>
             <View style={styles.cornerTopLeft} />
             <View style={styles.cornerBottomRight} />
-            <View style={styles.rankCircle}><Text style={styles.rankLetter}>E</Text></View>
+            <View style={styles.rankCircle}><Text style={styles.rankLetter}>{rank}</Text></View>
             <View style={styles.rankInfo}>
-              <Text style={styles.miniLabel}>RANGO ACTUAL</Text>
-              <Text style={styles.levelTitle}>NOVATO · NIVEL 01</Text>
-              <View style={styles.xpTrack}><View style={styles.xpFill} /></View>
-              <View style={styles.xpRow}><Text style={styles.xpText}>35 XP</Text><Text style={styles.xpText}>100 XP</Text></View>
+              <Text style={styles.miniLabel}>RANGO INICIAL</Text>
+              <Text style={styles.levelTitle}>{formatWeight(ratio)}× TU PESO CORPORAL</Text>
             </View>
-            <View style={styles.streakBox}><Text style={styles.streakValue}>0</Text><Text style={styles.streakLabel}>RACHA</Text></View>
           </View>
 
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>MISIÓN DIARIA</Text>
-            <Text style={styles.sectionCode}>#D-001</Text>
           </View>
 
-          <View style={[styles.missionCard, missionReady && styles.missionCardReady]}>
+          <View style={styles.missionCard}>
             <View style={styles.missionGlow} />
             <View style={styles.missionTopRow}>
               <View style={styles.missionIcon}><Text style={styles.missionIconText}>!</Text></View>
               <View style={styles.missionHeading}>
-                <Text style={styles.missionTag}>{missionReady ? 'MISIÓN ACEPTADA' : 'MISIÓN PRIORITARIA'}</Text>
+                <Text style={styles.missionTag}>MISIÓN PRIORITARIA</Text>
                 <Text style={styles.missionName}>DESPERTAR DEL CAZADOR</Text>
               </View>
               <View style={styles.timeBadge}><Text style={styles.timeBadgeMain}>06:00</Text><Text style={styles.timeBadgeSub}>AM</Text></View>
             </View>
 
             <Text style={styles.missionDescription}>
-              Completa tu sesión de fuerza antes de comenzar el día. El Sistema registrará tu primera serie como prueba de asistencia.
+              Abre la alerta desde Atajos cuando suene tu alarma para validar la salida de casa o la llegada al gimnasio.
             </Text>
 
             <View style={styles.missionStats}>
               <View style={styles.missionStat}><Text style={styles.statValue}>90</Text><Text style={styles.statUnit}>MINUTOS</Text></View>
               <View style={styles.statDivider} />
-              <View style={styles.missionStat}><Text style={styles.statValue}>+10</Text><Text style={styles.statUnit}>XP</Text></View>
-              <View style={styles.statDivider} />
               <View style={styles.missionStat}><Text style={styles.statValue}>06:35</Text><Text style={styles.statUnit}>LÍMITE</Text></View>
             </View>
 
             <Pressable
-              onPress={() => {
-                setMissionReady(true);
-                setTimeout(() => router.push('/workout'), 180);
-              }}
+              onPress={() => router.push('/workout')}
               style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}>
-              <Text style={styles.primaryButtonText}>{missionReady ? 'INICIANDO MISIÓN...' : 'ACEPTAR MISIÓN'}</Text>
+              <Text style={styles.primaryButtonText}>ACEPTAR MISIÓN</Text>
               <Text style={styles.primaryButtonArrow}>›</Text>
             </Pressable>
           </View>
@@ -96,13 +78,12 @@ export default function SystemDashboard() {
             <Text style={styles.sectionLink}>1RM ESTIMADO</Text>
           </View>
           <View style={styles.liftsGrid}>
-            {lifts.map((lift) => (
-              <View key={lift.label} style={styles.liftCard}>
-                <View style={[styles.liftAccent, { backgroundColor: lift.accent }]} />
-                <Text style={styles.liftLabel}>{lift.label}</Text>
-                <View style={styles.liftValueRow}><Text style={styles.liftValue}>{lift.value}</Text><Text style={styles.liftUnit}>KG</Text></View>
-                <Text style={[styles.liftChange, { color: lift.accent }]}>▲ {lift.change} KG</Text>
-                <Text style={styles.liftMeta}>MEJOR MARCA</Text>
+            {LIFTS.map((lift) => (
+              <View key={lift.id} style={styles.liftCard}>
+                <View style={[styles.liftAccent, { backgroundColor: lift.color }]} />
+                <Text style={styles.liftLabel}>{lift.name}</Text>
+                <Text style={styles.liftValue}>{formatWeight(profile.maxes[lift.id])}</Text>
+                <Text style={styles.liftUnit}>{profile.unit.toUpperCase()}</Text>
               </View>
             ))}
           </View>
